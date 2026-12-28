@@ -6,13 +6,14 @@
   "publisher": "themespace",
   "private": true,
   "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/themespace-app/vscode.git" },
   "icon": "media/icon.png",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Themes"],
   "extensionKind": ["ui"],
   "main": "./dist/extension.cjs",
   "activationEvents": ["onStartupFinished"],
-  "files": ["dist", "media", "README.md"],
+  "files": ["dist", "media", "docs/extension.md"],
   "contributes": {
     "commands": [{ "command": "themespace.open", "title": "Open", "category": "ThemeSpace" }],
     "themes": [
@@ -31,8 +32,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run build && npm run typecheck && npm test",
-    "pack": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license --out themespace.vsix",
-    "hub": "SOURCE_DATE_EPOCH=0 npm run pack && cp themespace.vsix ../rust/themespace-cli/data/vscode.vsix"
+    "pack": "npm run build && vsce package --no-dependencies --skip-license --readme-path docs/extension.md --out themespace.vsix"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

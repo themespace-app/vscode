@@ -12,7 +12,7 @@ const shared = {
   bundle: true,
   minify: true,
   absWorkingDir: root,
-  // The panel's source is in `js`, which may not have its own.
+  // The panel's source is in `core/js`, which may not have its own.
   nodePaths: [join(root, "node_modules")],
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "warning",

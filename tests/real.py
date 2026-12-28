@@ -8,7 +8,7 @@ It uses the home of the hub's benchmark, and needs what that needs.
 import json, os, socket, subprocess as sp, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
-bench = os.path.join(here, "../../rust/themespace-cli/bench/live.py")
+bench = os.path.join(os.environ.get("THEMESPACE_HUB", here + "/../../hub"), "bench/live.py")
 source = open(bench).read()
 exec(compile(source.rstrip().removesuffix("main()").replace("__file__", repr(bench)), bench, "exec"))
 

@@ -3,12 +3,13 @@
 
     tests/hub.py <the themespace program> [code|codium]
 
-It uses the home of the hub's benchmark, and needs what that needs.
+It uses the home of the hub's benchmark, and needs what that needs. THEMESPACE_HUB is
+where the hub's repository is, if it isn't beside this one.
 """
 import json, os, shutil, socket, subprocess as sp, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-bench = os.path.join(here, "../../rust/themespace-cli/bench/live.py")
+bench = os.path.join(os.environ.get("THEMESPACE_HUB", here + "/../../hub"), "bench/live.py")
 source = open(bench).read()
 exec(compile(source.rstrip().removesuffix("main()").replace("__file__", repr(bench)), bench, "exec"))
 
