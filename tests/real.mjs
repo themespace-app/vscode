@@ -96,6 +96,28 @@ await shows("orchid", "dark", "dark again, with the new theme and not the one it
 await wait(1500);
 await shows("orchid", "dark", "and it stays");
 
+// The themes VS Code had, someone's own first.
+const theirs = panel.locator(".installed .tsp-use");
+assert.equal(await theirs.first().innerText(), "Deep Sea");
+assert.ok((await theirs.count()) > 15, "VS Code's own are there too");
+assert.equal(await panel.locator(".installed [aria-pressed=true]").count(), 0);
+await theirs.first().click();
+await until(async () => (await background()) === "#123456", "an installed theme picked in the panel");
+await until(async () => (await panel.locator(".installed .tsp-use[aria-pressed=true]").innerText()) === "Deep Sea", "the panel marking it");
+assert.equal(await panel.locator(".own").count(), 1, "the panel looks like VS Code while it wears another's");
+assert.match(readFileSync(SETTINGS, "utf8"), /"workbench.colorTheme": "Deep Sea"/);
+await theirs.first().scrollIntoViewIfNeeded();
+await wait(500);
+await picture("installed");
+console.log("ok a theme VS Code had");
+await panel.getByText("Add theme").click();
+await until(async () => !(await panel.locator(".installed").isVisible()), "it making room for finding a theme");
+await panel.getByRole("button", { name: /back|close/i }).first().click();
+await until(() => panel.locator(".installed").isVisible(), "it coming back");
+await pick("Orchid");
+await shows("orchid", "dark", "ours again after it, the one it had");
+assert.equal(await panel.locator(".installed [aria-pressed=true]").count(), 0);
+
 const settings = readFileSync(SETTINGS, "utf8");
 assert.match(settings, /\/\/ mine/);
 assert.match(settings, /"editor.fontSize": 13/);

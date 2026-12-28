@@ -10,6 +10,7 @@ VSCodium, and should in Cursor, where it hasn't been tried.
 
 - **Click the palette** in the side bar, then a theme. Every open window changes at once.
 - **System, Light and Dark** choose which half you see. System follows the computer.
+- **Themes you already installed** are in the panel too, below ours.
 - **Make your own**, or add one from a code, JSON or a file.
 
 It works offline and contacts nobody. Nothing changes until you pick a theme. To go back, pick any

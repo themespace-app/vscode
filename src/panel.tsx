@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { everything } from "../core/js/src/core/catalog";
 import { systemDark } from "../core/js/src/core/css";
+import { circle } from "../core/js/src/core/preview";
 import { defaultSettings, readSettings } from "../core/js/src/core/settings";
+import { Moon, Sun } from "../core/js/src/react/icons";
 import { AppearancePanel } from "../core/js/src/react/panel";
 import { ThemeSpaceProvider, useThemeSpace } from "../core/js/src/react/provider";
 import styles from "../core/js/src/styles.css";
@@ -75,6 +77,50 @@ function Others() {
   return others.length ? <p className="others">Themes here also change {list.format(others)}</p> : null;
 }
 
+/** Themes VS Code had already. They're worn as they are, and stay VS Code's. */
+function InstalledThemes() {
+  const [{ installed, on }, setState] = useState(window.start);
+  useEffect(() => {
+    const hear = ({ data }: MessageEvent<ToPanel>) => setState(data);
+    window.addEventListener("message", hear);
+    return () => window.removeEventListener("message", hear);
+  }, []);
+  if (!installed.length) return null;
+  return (
+    <section className="tsp-root installed" aria-labelledby="installed">
+      <div className="tsp-heading">
+        <h3 id="installed">Installed in VS Code</h3>
+      </div>
+      <ul className="tsp-cards">
+        {installed.map(({ id, name, appearance, theme }) => {
+          const wear = () => code.postMessage({ installed: id });
+          return (
+            <li key={id} className="tsp-card">
+              <div className="tsp-circles">
+                <button
+                  type="button"
+                  className="tsp-circle"
+                  aria-label={`Use ${name}`}
+                  aria-pressed={on === id}
+                  onClick={wear}
+                >
+                  <span className="tsp-picture" style={theme ? circle(theme, appearance) : undefined} />
+                  {on === id && <i>{appearance === "light" ? <Sun /> : <Moon />}</i>}
+                </button>
+              </div>
+              <div className="tsp-name">
+                <button type="button" className="tsp-use" aria-pressed={on === id} onClick={wear}>
+                  {name}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <ThemeSpaceProvider
     storageKey={null}
@@ -86,5 +132,6 @@ createRoot(document.getElementById("root")!).render(
     <Hears />
     <Others />
     <AppearancePanel popup={false} sliders={false} />
+    <InstalledThemes />
   </ThemeSpaceProvider>,
 );

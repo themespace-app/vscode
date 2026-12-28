@@ -1,4 +1,5 @@
 import type { Mode } from "../core/js/src/core/settings";
+import type { Installed } from "./installed";
 
 /** What the panel and VS Code tell each other. */
 export type ToPanel = {
@@ -10,5 +11,8 @@ export type ToPanel = {
   worn: boolean;
   /** The apps that change with VS Code, by the hub. */
   others: string[];
+  /** The themes VS Code has besides ours, and what its settings call the one it wears. */
+  installed: Installed[];
+  on?: string;
 };
-export type ToVSCode = { settings: string };
+export type ToVSCode = { settings: string } | { installed: string };
