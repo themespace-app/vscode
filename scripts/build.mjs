@@ -24,6 +24,8 @@ await Promise.all([
     outfile: "dist/extension.cjs",
     platform: "node",
     format: "cjs",
+    // The other build of jsonc-parser looks for its parts beside it.
+    mainFields: ["module", "main"],
     target: "node20",
     external: ["vscode"],
   }),

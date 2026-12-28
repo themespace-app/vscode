@@ -25,10 +25,10 @@ body {
   --ts-font-sans: var(--vscode-font-family) !important;
 }
 /* None of them is on. */
-.own .tsp-circle[aria-pressed="true"]:not(:hover) {
+.own .tsp-panel .tsp-circle[aria-pressed="true"]:not(:hover) {
   box-shadow: none;
 }
-.own .tsp-circle i {
+.own .tsp-panel .tsp-circle i {
   display: none;
 }
 
@@ -36,4 +36,24 @@ body {
   margin: 2px 0 16px;
   color: var(--ts-muted);
   font: 12px/1.45 var(--ts-font-sans);
+}
+
+.installed {
+  margin-top: 24px;
+}
+/* Their names are longer than ours. */
+.installed .tsp-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+}
+/* Only under the first page: finding or making a theme takes the panel's place. */
+.tsp-panel:not(:has(> .tsp-section)) ~ .installed {
+  display: none;
+}
+.installed .tsp-name {
+  grid-column: 1 / -1;
+}
+.installed.tsp-root .tsp-use {
+  margin-inline: auto;
+  text-align: center;
+  white-space: normal;
 }

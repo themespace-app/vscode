@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 import { modeOf, type Settings } from "../core/js/src/core/settings";
 import type { Appearance } from "../core/lib/theme";
 import { othersFrom, settingsFrom, themeFile } from "./files";
+import { installedIn, type Installed } from "./installed";
 import type { ToPanel, ToVSCode } from "./messages";
 
 const modes = ["light", "dark"] as const;
@@ -37,6 +38,7 @@ export function activate(context: vscode.ExtensionContext) {
   /** The apps the hub changes with this one, while it's open. */
   const others = () => othersFrom(read(join(dirname(kept), "group.json")));
   let told = "";
+  let installed: Installed[] = [];
 
   /** Puts the theme files where VS Code looks, if they aren't there: an update brings new ones. */
   function put(settings: Settings) {
@@ -65,11 +67,23 @@ export function activate(context: vscode.ExtensionContext) {
     }
   }
 
+  /** As if it was picked in VS Code's own list: it always shows. */
+  async function wearInstalled({ id, appearance }: Installed) {
+    const config = vscode.workspace.getConfiguration();
+    const set = (key: string, value: unknown) => config.update(key, value, vscode.ConfigurationTarget.Global);
+    if (follows() && modeOn() === appearance)
+      return set(`workbench.preferred${appearance === "light" ? "Light" : "Dark"}ColorTheme`, id);
+    await set("workbench.colorTheme", id);
+    if (follows()) await set("window.autoDetectColorScheme", false);
+  }
+
   const state = (): ToPanel => ({
     settings: known,
     mode: follows() ? "system" : modeOn(),
     worn: isWorn(),
     others: others(),
+    installed,
+    on: wornName(),
   });
   function tell() {
     const now = state();
@@ -85,7 +99,9 @@ export function activate(context: vscode.ExtensionContext) {
   }
 
   const provider: vscode.WebviewViewProvider = {
-    resolveWebviewView(shown) {
+    async resolveWebviewView(shown) {
+      // Before the panel is drawn, so nothing in it moves later.
+      installed = await installedIn(vscode.extensions.all, context.extension.id);
       view = shown;
       known = read(kept);
       told = JSON.stringify(others());
@@ -95,9 +111,14 @@ export function activate(context: vscode.ExtensionContext) {
       webview.options = { enableScripts: true, localResourceRoots: [dist] };
       webview.html = page(webview.asWebviewUri(vscode.Uri.joinPath(dist, "panel.js")), webview.cspSource, state());
       webview.onDidReceiveMessage(async (message: ToVSCode) => {
-        const settings = settingsFrom(message.settings);
-        if (!settings) return;
         try {
+          if ("installed" in message) {
+            const one = installed.find(({ id }) => id === message.installed);
+            if (one) await wearInstalled(one);
+            return tell();
+          }
+          const settings = settingsFrom(message.settings);
+          if (!settings) return;
           known = message.settings;
           write(kept, known);
           await wear(settings);
@@ -161,6 +182,11 @@ export function activate(context: vscode.ExtensionContext) {
       vscode.commands.executeCommand("themespace.panel.focus"),
     ),
     vscode.window.onDidChangeActiveColorTheme(turn),
+    vscode.extensions.onDidChange(async () => {
+      if (!view) return;
+      installed = await installedIn(vscode.extensions.all, context.extension.id);
+      tell();
+    }),
     vscode.window.onDidChangeWindowState(({ focused }) => focused && look()),
   );
 }
